@@ -40,7 +40,7 @@ import { CanvasRenderer } from '@pixi/canvas-renderer';
 import { CanvasSpriteRenderer } from '@pixi/canvas-sprite';
 import { CanvasPrepare } from '@pixi/canvas-prepare';
 import '@pixi/canvas-display';
-import { PikachuVolleyball } from './pikavolley.js';
+import { PikachuVolleyballRecorded } from './replay/pikavolley_recorded.js';
 import { ASSETS_PATH } from './assets_path.js';
 import { setUpUI } from './ui.js';
 
@@ -142,14 +142,14 @@ function setUpInitialUI() {
  * Set up the game and the full UI, and start the game.
  */
 function setup() {
-  const pikaVolley = new PikachuVolleyball(stage, loader.resources);
+  const pikaVolley = new PikachuVolleyballRecorded(stage, loader.resources);
   setUpUI(pikaVolley, ticker);
   start(pikaVolley);
 }
 
 /**
  * Start the game.
- * @param {PikachuVolleyball} pikaVolley
+ * @param {PikachuVolleyballRecorded} pikaVolley
  */
 function start(pikaVolley) {
   ticker.maxFPS = pikaVolley.normalFPS;
