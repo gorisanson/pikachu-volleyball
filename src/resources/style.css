@@ -578,7 +578,7 @@ input.toggle-switch:checked + label::before {
 }
 /* The game is paused while the settings / about box is open, and the
    controls would cover its text. */
-body:has(#about-box:not(.hidden)) #touch-controls {
+body:has(#about-box:not(.hidden)) #touch-controls:not(.layout-active) {
   visibility: hidden;
 }
 @supports (height: 100dvh) {
@@ -1050,11 +1050,136 @@ body:has(#about-box:not(.hidden)) #touch-controls {
   }
 }
 
+.touch-footer .touch-customize {
+  background: rgba(128, 128, 128, 0.18);
+  color: var(--color);
+}
+#touch-settings.layout-active {
+  display: none;
+}
+#touch-layout {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  padding: calc(8px + env(safe-area-inset-top))
+    calc(12px + env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom))
+    calc(12px + env(safe-area-inset-left));
+  background: rgba(12, 18, 28, 0.48);
+  color: white;
+  visibility: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#touch-layout[data-mode='edit'],
+#touch-layout[data-mode='test'] {
+  visibility: visible;
+}
+.layout-tools,
+.layout-size {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.layout-tools {
+  align-self: center;
+  flex-wrap: wrap;
+  border-radius: 16px;
+  padding: 5px;
+  background: #18212f;
+  box-shadow: 0 3px 14px #0005;
+}
+.layout-tools button {
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0 10px;
+  border-radius: 11px;
+  background: #344154;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+}
+.layout-tools button:active {
+  background: #526680;
+}
+.layout-tools [data-action='done'],
+[data-mode='test'] [data-action='test'] {
+  background: #7ce6ce;
+  color: #102728;
+}
+.layout-size {
+  background: #0f1621;
+  border-radius: 11px;
+}
+.layout-size button {
+  font-size: 22px;
+}
+.layout-size output {
+  width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+[data-mode='test'] :is(.layout-size, [data-action='reset']) {
+  visibility: hidden;
+}
+.layout-area {
+  position: relative;
+  margin-top: 8px;
+  flex: 1;
+  text-align: center;
+}
+.layout-area span:not([hidden]) {
+  display: inline-block;
+  padding: 4px 10px;
+  background: #0f1621cc;
+  border-radius: 12px;
+  font-size: 13px;
+}
+#touch-controls.layout-active {
+  z-index: 22;
+}
 #touch-controls .touch-cluster {
   pointer-events: none;
 }
 #touch-controls :is(.touch-hit, .touch-extra, .touch-direction) {
+  transform-origin: top left;
   pointer-events: auto;
+  touch-action: none;
+}
+#touch-controls .layout-selected {
+  outline: 3px solid #7ce6ce;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+@media (max-width: 500px) {
+  .layout-tools {
+    max-width: 340px;
+  }
+  .layout-tools button {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  .layout-size {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+body:has(#touch-controls.layout-active) #menu-bar {
+  visibility: hidden;
+}
+@media (orientation: landscape) and (max-height: 365px) {
+  .layout-area {
+    text-align: left;
+  }
+  #touch-controls[data-direction-side='left'] ~ #touch-layout .layout-area {
+    text-align: right;
+  }
 }
 @media (max-height: 300px) {
   .touch-settings-box {

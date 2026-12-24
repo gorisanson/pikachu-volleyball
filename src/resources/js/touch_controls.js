@@ -33,6 +33,7 @@
  */
 'use strict';
 
+import { setUpLayout } from './touch_layout.js';
 import { localStorageWrapper } from './utils/local_storage_wrapper.js';
 
 /**
@@ -164,6 +165,7 @@ class KeyPresser {
   constructor() {
     /** @type {Map<string, Set<string>>} key code -> controls holding it */
     this.holders = new Map();
+    this.preview = false;
   }
 
   /**
@@ -181,7 +183,7 @@ class KeyPresser {
     }
     this.holders.set(code, holders);
     const isDown = holders.size > 0;
-    if (isDown !== wasDown) {
+    if (!this.preview && isDown !== wasDown) {
       window.dispatchEvent(
         new KeyboardEvent(isDown ? 'keydown' : 'keyup', { code, bubbles: true })
       );
@@ -307,6 +309,7 @@ export function setUpTouchControls() {
       <div>${labels.extra}</div>
       ${switchHTML('extra', SETTINGS.extra[1])}
       <div class="touch-footer">
+        <button type="button" class="touch-customize"></button>
         <button type="button" class="touch-settings-done">${
           labels.done
         }</button>
@@ -517,6 +520,16 @@ export function setUpTouchControls() {
     panel.classList.toggle('hidden', !open);
     panel.dispatchEvent(new Event('touchsettingschange'));
   };
+  const layout = setUpLayout(
+    root,
+    panel,
+    settings,
+    () => {
+      releaseAll();
+      presser.preview = root.classList.contains('layout-active');
+    },
+    () => openSettings(false)
+  );
   panel
     .querySelector('.touch-settings-done')
     .addEventListener('click', () => openSettings(false));
@@ -532,9 +545,11 @@ export function setUpTouchControls() {
       settings[name] = value;
       localStorageWrapper.set(SETTINGS[name][0], value);
       show();
+      layout.refresh();
     });
   }
   show();
+  layout.refresh();
 
   const menuBar = document.getElementById('menu-bar');
   const aboutBtn = document.getElementById('about-btn');
@@ -578,7 +593,8 @@ export function setUpTouchControls() {
     });
     window.addEventListener('keydown', (event) => {
       if (event.code !== 'Escape') return;
-      if (!panel.classList.contains('hidden')) openSettings(false);
+      if (panel.classList.contains('layout-active')) layout.cancel();
+      else if (!panel.classList.contains('hidden')) openSettings(false);
       else if (menuBar.classList.contains('touch-menu-open')) menuBtn.click();
     });
   }
