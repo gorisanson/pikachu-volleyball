@@ -49,6 +49,8 @@
     "@pixi/sprite": "^6.4.2",
     "@pixi/sprite-animated": "^6.4.2",
     "@pixi/spritesheet": "^6.4.2",
-    "@pixi/ticker": "^6.4.2"
+    "@pixi/ticker": "^6.4.2",
+    "file-saver": "^2.0.5",
+    "seedrandom": "3.0.5"
   }
 }

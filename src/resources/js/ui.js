@@ -5,7 +5,7 @@
 
 import { localStorageWrapper } from './utils/local_storage_wrapper.js';
 
-/** @typedef {import('./pikavolley.js').PikachuVolleyball} PikachuVolleyball */
+/** @typedef {import('./replay/pikavolley_recorded.js').PikachuVolleyballRecorded} PikachuVolleyball */
 /** @typedef {import('@pixi/ticker').Ticker} Ticker */
 /** @typedef {{graphic?: string, bgm?: string, sfx?: string, speed?: string, winningScore?: string}} Options */
 
@@ -233,6 +233,15 @@ function setUpBtns(pikaVolley, applyAndSaveOptions) {
       pauseResumeManager.resume(pikaVolley, PauseResumePrecedence.pauseBtn);
     }
     pikaVolley.restart();
+  });
+
+  const saveReplayBtn = document.getElementById('save-replay-btn');
+  gameDropdownBtn.addEventListener('click', () => {
+    // @ts-ignore
+    saveReplayBtn.disabled = pikaVolley.replaySaver === null;
+  });
+  saveReplayBtn.addEventListener('click', () => {
+    pikaVolley.replaySaver.saveAsFile();
   });
 
   const graphicSharpBtn = document.getElementById('graphic-sharp-btn');

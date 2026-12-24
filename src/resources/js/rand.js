@@ -29,6 +29,18 @@ export function rand() {
 }
 
 /**
+ * Return random integer in [0, 32767], never using the custom RNG function.
+ *
+ * This is for the decisions of computer. Computer does not decide anything in a replay,
+ * so it should not use up the random numbers which the replay needs.
+ *
+ * @return {number} random integer
+ */
+export function randForComputer() {
+  return Math.floor(32768 * Math.random());
+}
+
+/**
  * Set custom RNG function
  * @param {RNG} rng
  */

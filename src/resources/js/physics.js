@@ -27,7 +27,7 @@
  *
  */
 'use strict';
-import { rand } from './rand.js';
+import { rand, randForComputer } from './rand.js';
 
 /** @constant @type {number} ground width */
 const GROUND_WIDTH = 432;
@@ -832,8 +832,8 @@ function letComputerDecideUserInput(player, ball, theOtherPlayer, userInput) {
     } else {
       userInput.xDirection = -1;
     }
-  } else if (rand() % 20 === 0) {
-    player.computerWhereToStandBy = rand() % 2;
+  } else if (randForComputer() % 20 === 0) {
+    player.computerWhereToStandBy = randForComputer() % 2;
   }
 
   if (player.state === 0) {
@@ -906,7 +906,7 @@ function letComputerDecideUserInput(player, ball, theOtherPlayer, userInput) {
  * @return {boolean} Will input power hit?
  */
 function decideWhetherInputPowerHit(player, ball, theOtherPlayer, userInput) {
-  if (rand() % 2 === 0) {
+  if (randForComputer() % 2 === 0) {
     for (let xDirection = 1; xDirection > -1; xDirection--) {
       for (let yDirection = -1; yDirection < 2; yDirection++) {
         const expectedLandingPointX = expectedLandingPointXWhenPowerHit(
