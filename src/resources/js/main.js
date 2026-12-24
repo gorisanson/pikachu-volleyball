@@ -91,6 +91,7 @@ for (const prop in ASSETS_PATH.SOUNDS) {
 }
 
 setUpInitialUI();
+setUpTouchControls();
 
 /**
  * Set up the initial UI.
@@ -160,5 +161,4 @@ function start(pikaVolley) {
     renderer.render(stage);
   });
   ticker.start();
-  setUpTouchControls();
 }
