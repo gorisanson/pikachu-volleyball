@@ -26,6 +26,7 @@
  *  - "rand.js": For the random function used in the Models ("physics.js", "cloud_and_wave.js").
  *  - "assets_path.js": For the assets (image files, sound files) locations.
  *  - "ui.js": For the user interface (menu bar, buttons etc.) of the html page.
+ *  - "touch_controls.js": For the on-screen controls on touch devices.
  */
 'use strict';
 import { settings } from '@pixi/settings';
@@ -43,6 +44,7 @@ import '@pixi/canvas-display';
 import { PikachuVolleyball } from './pikavolley.js';
 import { ASSETS_PATH } from './assets_path.js';
 import { setUpUI } from './ui.js';
+import { setUpTouchControls } from './touch_controls.js';
 
 // Reference for how to use Renderer.registerPlugin:
 // https://github.com/pixijs/pixijs/blob/af3c0c6bb15aeb1049178c972e4a14bb4cabfce4/bundles/pixi.js/src/index.ts#L27-L34
@@ -158,4 +160,5 @@ function start(pikaVolley) {
     renderer.render(stage);
   });
   ticker.start();
+  setUpTouchControls();
 }

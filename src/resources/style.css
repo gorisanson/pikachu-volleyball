@@ -544,3 +544,93 @@ input.toggle-switch:checked + label::before {
   left: var(--toggle-ball-left);
   content: '\263E';
 }
+
+/* On-screen controls for touch devices (touch_controls.js) */
+#touch-controls {
+  --cell-size: min(60px, 14vw);
+  position: fixed;
+  left: calc(env(safe-area-inset-left, 0px) + 10px);
+  right: calc(env(safe-area-inset-right, 0px) + 10px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The controls should not cover the text of the about box */
+body:has(#about-box:not(.hidden)) #touch-controls {
+  display: none;
+}
+#touch-controls button,
+#touch-pad {
+  pointer-events: auto;
+  touch-action: none;
+}
+#touch-controls button,
+#touch-pad > div {
+  border: 2px solid rgba(128, 128, 128, 0.6);
+  border-radius: 12px;
+  background-color: rgba(128, 128, 128, 0.35);
+  color: white;
+  font-size: 24px;
+  /* to be readable on the page and on the canvas alike */
+  text-shadow: 0 0 2px black, 0 0 2px black, 0 0 3px black;
+}
+#touch-controls .pressed {
+  background-color: rgba(128, 128, 128, 0.8);
+}
+#touch-controls #touch-player-btn {
+  display: block;
+  height: 44px;
+  width: 60px;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+#touch-controls #touch-hit-btn {
+  height: calc(1.8 * var(--cell-size));
+  width: calc(1.8 * var(--cell-size));
+  border-color: rgba(160, 40, 40, 0.7);
+  background-color: rgba(255, 70, 70, 0.4);
+}
+#touch-controls #touch-hit-btn.pressed {
+  background-color: rgba(255, 70, 70, 0.8);
+}
+#touch-pad {
+  display: grid;
+  grid-template-columns: repeat(6, calc(var(--cell-size) / 2));
+  grid-auto-rows: var(--cell-size);
+}
+#touch-pad > div {
+  grid-column: span 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+/* left and right */
+#touch-pad > div:nth-child(4),
+#touch-pad > div:nth-child(5) {
+  grid-column: span 3;
+}
+:root.touch body {
+  touch-action: manipulation;
+}
+/* Leave the room below the canvas to the controls */
+@media only screen and (orientation: portrait) {
+  :root.touch #flex-container {
+    justify-content: flex-start;
+  }
+}
+/* The address bar of a mobile browser is not included in dvh */
+@supports (height: 100dvh) {
+  :root.touch #flex-container {
+    height: 100dvh;
+  }
+  @media only screen and (min-aspect-ratio: 432/304) {
+    :root.touch {
+      --canvas-height: calc(96dvh - var(--btn-height) - 10px);
+    }
+  }
+}
