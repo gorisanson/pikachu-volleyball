@@ -17,8 +17,10 @@ import { localStorageWrapper } from './utils/local_storage_wrapper.js';
  * @enum {number}
  */
 const PauseResumePrecedence = {
-  pauseBtn: 3,
-  messageBox: 2,
+  pauseBtn: 5,
+  messageBox: 4,
+  touchSettings: 3,
+  touchMenu: 2,
   dropdown: 1,
   notPaused: 0,
 };
@@ -171,10 +173,12 @@ export function setUpUI(pikaVolley, ticker) {
 
   setUpBtns(pikaVolley, applyAndSaveOptions);
   setUpToShowDropdownsAndSubmenus(pikaVolley);
+  setUpToPauseByTouchControls(pikaVolley);
 
   // hide or show menubar if the user presses the "esc" key
+  // (with the touch controls, the key closes the menu instead. See touch_controls.js)
   window.addEventListener('keydown', (event) => {
-    if (event.code === 'Escape') {
+    if (event.code === 'Escape' && !document.getElementById('touch-controls')) {
       const menuBar = document.getElementById('menu-bar');
       if (menuBar.classList.contains('hidden')) {
         menuBar.classList.remove('hidden');
@@ -722,4 +726,33 @@ function hideSubmenus() {
   for (let i = 0; i < submenuBtns.length; i++) {
     submenuBtns[i].classList.remove('open');
   }
+}
+
+/**
+ * Pause the game while the menu or the settings of the touch controls is open
+ * @param {PikachuVolleyball} pikaVolley
+ */
+function setUpToPauseByTouchControls(pikaVolley) {
+  const touchSettings = document.getElementById('touch-settings');
+  if (!touchSettings) {
+    return; // no touch controls on this device
+  }
+  const menuBar = document.getElementById('menu-bar');
+  menuBar.addEventListener('touchmenuchange', () => {
+    if (menuBar.classList.contains('touch-menu-open')) {
+      pauseResumeManager.pause(pikaVolley, PauseResumePrecedence.touchMenu);
+    } else {
+      pauseResumeManager.resume(pikaVolley, PauseResumePrecedence.touchMenu);
+    }
+  });
+  touchSettings.addEventListener('touchsettingschange', () => {
+    if (touchSettings.classList.contains('hidden')) {
+      pauseResumeManager.resume(
+        pikaVolley,
+        PauseResumePrecedence.touchSettings
+      );
+    } else {
+      pauseResumeManager.pause(pikaVolley, PauseResumePrecedence.touchSettings);
+    }
+  });
 }

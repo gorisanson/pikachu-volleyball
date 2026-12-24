@@ -544,3 +544,651 @@ input.toggle-switch:checked + label::before {
   left: var(--toggle-ball-left);
   content: '\263E';
 }
+
+/* On-screen controls for touch screens (touch_controls.js) */
+#touch-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 calc(env(safe-area-inset-right, 0px) + 12px) 0
+    calc(env(safe-area-inset-left, 0px) + 12px);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  --available-height: 100vh;
+  --cell: 64px; /* a pad cell or arrow key */
+  --stick: 160px; /* the joystick */
+  --hit-size: 120px;
+  /* White with a dark outline reads on the page and on the canvas alike */
+  --glyph: white;
+  text-shadow: 0 0 2px black, 0 0 2px black, 0 0 3px black;
+}
+#touch-controls > * {
+  pointer-events: auto;
+  touch-action: none;
+}
+#touch-controls:not([data-extra='none']) {
+  --hit-size: 100px;
+}
+/* The game is paused while the settings / about box is open, and the
+   controls would cover its text. */
+body:has(#about-box:not(.hidden)) #touch-controls:not(.layout-active) {
+  visibility: hidden;
+}
+@supports (height: 100dvh) {
+  #touch-controls {
+    --available-height: 100dvh;
+  }
+}
+/* Phones held sideways: direction keys about the size of a keyboard's,
+   reaching over the canvas's edge (the controls are translucent) only on
+   small phones. */
+@media only screen and (orientation: landscape) and (max-height: 500px) {
+  #touch-controls {
+    /* Leave a thumb's clearance below the 44px menu target. */
+    --room: calc(
+      var(--available-height) - 92px - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    --cell: min(72px, calc((var(--room) - 8px) / 3), 8.5vw);
+    --stick: min(200px, var(--room), 26vw);
+  }
+  #touch-controls .touch-buttons {
+    flex-direction: column;
+  }
+  #touch-controls:not([data-extra='none']) {
+    --hit-size: min(100px, calc((var(--room) - 8px) / 2));
+  }
+  /* The canvas moves over to the hit buttons, which stack in a narrow column,
+     away from the wider direction controls. */
+  :root.touch #flex-container {
+    --beside-hit: max(
+      0px,
+      min(
+        120px + env(safe-area-inset-left, 0px),
+        100vw - var(--canvas-width) - 8px
+      )
+    );
+    margin-left: var(--beside-hit);
+  }
+  :root.touch
+    body:has(#touch-controls[data-direction-side='left'])
+    #flex-container {
+    margin-left: auto;
+    margin-right: var(--beside-hit);
+  }
+}
+/* Phones held upright: hit, the extra button and the direction controls
+   share one row. */
+@media only screen and (max-width: 440px) {
+  #touch-controls {
+    --cell: min(
+      56px,
+      calc((100vw - 48px) / 6),
+      calc((var(--room, 200px) - 8px) / 3)
+    );
+    --stick: min(160px, calc((100vw - 40px) / 2), var(--room, 160px));
+  }
+  #touch-controls:not([data-extra='none']) {
+    --hit-size: min(80px, calc((100vw - 48px) / 4));
+  }
+}
+/* Direction controls on the left: everything mirrored */
+@media not all and (orientation: landscape) and (max-height: 500px) {
+  #touch-controls[data-direction-side='left'] .touch-buttons {
+    flex-direction: row-reverse;
+  }
+}
+#touch-controls[data-direction-side='left'] {
+  flex-direction: row-reverse;
+}
+.touch-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.touch-cluster.touch-direction,
+#touch-controls[data-direction-side='left'] .touch-cluster.touch-action {
+  align-items: flex-end;
+}
+#touch-controls[data-direction-side='left'] .touch-cluster.touch-direction {
+  align-items: flex-start;
+}
+/* Only the chosen direction control, and the extra button if any */
+#touch-controls:not([data-direction='joystick']) .touch-joystick,
+#touch-controls:not([data-direction='pad']) .touch-dpad,
+#touch-controls:not([data-direction='keys']) .touch-arrows,
+#touch-controls[data-extra='none'] .touch-extra {
+  display: none;
+}
+.touch-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.touch-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: var(--hit-size);
+  height: var(--hit-size);
+  border-radius: 12px;
+  color: var(--glyph);
+  font-size: 28px;
+  font-weight: bold;
+  touch-action: none;
+}
+.touch-btn,
+.touch-arrow {
+  text-shadow: inherit;
+}
+.touch-btn.touch-hit {
+  border: 3px solid rgba(160, 40, 40, 0.7);
+  background-color: rgba(255, 70, 70, 0.4);
+}
+.touch-btn.touch-hit.pressed {
+  background-color: rgba(255, 70, 70, 0.8);
+}
+.touch-btn.touch-extra {
+  border: 3px solid rgba(40, 80, 160, 0.7);
+  background-color: rgba(70, 120, 255, 0.35);
+}
+.touch-btn.touch-extra.pressed {
+  background-color: rgba(70, 120, 255, 0.75);
+}
+#touch-controls[data-extra='down+hit'] .touch-extra {
+  font-size: 18px;
+  line-height: 1.15;
+}
+/* "스파이크" in one line */
+:lang(ko) .touch-btn.touch-hit,
+:lang(ko) #touch-controls[data-extra='down+hit'] .touch-extra {
+  padding: 0;
+  font-size: calc(var(--hit-size) / 5.5);
+}
+.touch-key-name {
+  font-size: 14px;
+  font-weight: normal;
+  opacity: 0.8;
+}
+.touch-joystick {
+  position: relative;
+  width: var(--stick);
+  height: var(--stick);
+  border-radius: 50%;
+  border: 2px solid rgba(128, 128, 128, 0.6);
+  background-color: rgba(128, 128, 128, 0.2);
+  touch-action: none;
+}
+.touch-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  height: 40%;
+  transform-origin: center;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background-color: rgba(128, 128, 128, 0.6);
+  pointer-events: none;
+}
+.touch-dpad {
+  display: grid;
+  /* Six half-columns: three cells per row, but two (left, right) in the
+     middle row. */
+  grid-template-columns: repeat(6, calc((var(--cell) * 3 + 8px - 20px) / 6));
+  grid-template-rows: repeat(3, var(--cell));
+  gap: 4px;
+  touch-action: none;
+}
+.touch-dpad-cell {
+  grid-column: span 2;
+}
+.touch-dpad-cell[data-dir='4'],
+.touch-dpad-cell[data-dir='0'] {
+  grid-column: span 3;
+}
+.touch-dpad-cell,
+.touch-arrow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  border: 2px solid rgba(128, 128, 128, 0.6);
+  background-color: rgba(128, 128, 128, 0.3);
+  color: var(--glyph);
+  font-size: 26px;
+}
+.touch-dpad-cell {
+  pointer-events: none;
+}
+.touch-dpad-cell.pressed,
+.touch-arrow.pressed {
+  background-color: rgba(128, 128, 128, 0.75);
+}
+/* Arrow keys in a keyboard's inverted T */
+.touch-arrows {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell));
+  grid-template-rows: repeat(2, var(--cell));
+  grid-template-areas:
+    '. up .'
+    'left down right';
+  gap: 4px;
+}
+.touch-arrow {
+  padding: 0;
+  touch-action: none;
+}
+.touch-arrow[data-key='up'] {
+  grid-area: up;
+}
+.touch-arrow[data-key='left'] {
+  grid-area: left;
+}
+.touch-arrow[data-key='down'] {
+  grid-area: down;
+}
+.touch-arrow[data-key='right'] {
+  grid-area: right;
+}
+.touch-switch {
+  display: flex;
+  border: 1px solid rgba(128, 128, 128, 0.7);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.touch-switch button {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  background-color: rgba(128, 128, 128, 0.2);
+  color: var(--color);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.touch-switch button.selected {
+  background-color: rgba(128, 128, 128, 0.65);
+  font-weight: bold;
+}
+/* The gear's settings panel */
+#touch-settings {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+#touch-settings.hidden {
+  display: none;
+}
+.touch-settings-box {
+  /* Each setting's name beside its choices, to fit a phone held sideways */
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: var(--background-color);
+  color: var(--color);
+  font-size: 16px;
+}
+.touch-settings-box h3,
+.touch-footer {
+  grid-column: 1 / -1;
+}
+.touch-settings-box h3 {
+  margin: 0 0 4px;
+}
+.touch-footer {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.touch-footer button {
+  flex: 1 0 auto;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--btn-background-color);
+  color: var(--btn-color);
+  font-size: 16px;
+}
+/* Keep only the menu trigger over the court during play. */
+:root.touch #menu-bar {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: calc(env(safe-area-inset-left, 0px) + 8px);
+  z-index: 15;
+  width: auto;
+  height: auto;
+  margin: 0;
+  --btn-height: 44px;
+}
+:root.touch
+  #menu-bar:not(.touch-menu-open)
+  :is(.left, .touch-gear, #about-btn:has(.text-play.hidden)) {
+  display: none;
+}
+:root.touch #menu-bar .btn-container.right {
+  gap: 8px;
+}
+:root.touch #menu-bar .btn {
+  margin: 0;
+  width: auto;
+  min-width: 44px;
+  padding: 0 12px;
+  touch-action: manipulation;
+}
+:root.touch #menu-bar .touch-menu-btn {
+  width: 44px;
+  padding: 0;
+  font-size: 24px;
+}
+.touch-menu-open + .touch-menu-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  background: rgba(0, 0, 0, 0.4);
+  touch-action: none;
+}
+:root.touch #menu-bar.touch-menu-open {
+  top: env(safe-area-inset-top, 0px);
+  left: env(safe-area-inset-left, 0px);
+  width: min(
+    560px,
+    calc(
+      100vw - 8px - env(safe-area-inset-left, 0px) -
+        env(safe-area-inset-right, 0px)
+    )
+  );
+  max-height: calc(100vh - 8px);
+  max-height: calc(
+    100dvh - 8px - env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px)
+  );
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+  background: var(--background-color);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+.touch-menu-open .right {
+  order: -1;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 0;
+  background: var(--background-color);
+}
+.touch-menu-open .right .touch-gear,
+.touch-menu-open .right #about-btn {
+  flex: 1;
+}
+:root.touch #menu-bar .left {
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.touch-menu-open .left > .relative-container:has(.dropdown) {
+  display: contents;
+}
+.touch-menu-open .left .dropdown-btn {
+  flex: 1;
+}
+.touch-menu-open .dropdown.show,
+.touch-menu-open .submenu.show {
+  display: flex;
+  position: static;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.touch-menu-open .dropdown.show {
+  order: 1;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid rgba(128, 128, 128, 0.35);
+}
+.touch-menu-open .dropdown > .relative-container {
+  display: contents;
+}
+.touch-menu-open .submenu-btn {
+  flex: 1 0 30%;
+}
+.touch-menu-open .submenu.show {
+  order: 1;
+  width: 100%;
+}
+.touch-menu-open #reset-to-default-btn {
+  order: 2;
+  margin-top: 4px;
+}
+.touch-menu-open .submenu > .btn {
+  flex: 1;
+}
+@media (max-width: 410px) {
+  :root.touch #menu-bar .btn {
+    padding: 0 5px;
+  }
+  .touch-menu-open .submenu-btn {
+    flex-basis: 45%;
+  }
+  .touch-settings-box {
+    font-size: 14px;
+    gap: 8px;
+    padding: 10px;
+  }
+  .touch-switch button {
+    font-size: 14px;
+    padding: 10px 6px;
+  }
+}
+@media (max-height: 360px) {
+  .touch-settings-box {
+    max-height: calc(100dvh - 8px);
+    padding: 8px 12px;
+    gap: 5px 10px;
+  }
+  .touch-footer {
+    margin-top: 0;
+  }
+}
+@media only screen and (min-aspect-ratio: 432/304) {
+  :root.touch {
+    --canvas-height: calc(96vh - 10px);
+  }
+}
+/* On a phone, vh is the height with the browser's address bar hidden, so a
+   canvas sized from it runs off the bottom while the bar shows; dvh is the
+   height actually visible. */
+@supports (height: 100dvh) {
+  :root.touch #flex-container {
+    height: 100dvh;
+  }
+  @media only screen and (min-aspect-ratio: 432/304) {
+    :root.touch {
+      --canvas-height: calc(
+        100dvh - 16px - env(safe-area-inset-top, 0px) -
+          env(safe-area-inset-bottom, 0px)
+      );
+    }
+  }
+}
+/* Upright, the canvas goes to the top, just below the menu
+   button, leaving the rest of the screen to the controls. */
+@media only screen and (max-aspect-ratio: 432/304) {
+  :root.touch #flex-container {
+    justify-content: flex-start;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 60px);
+  }
+}
+
+/* Phones with the touch controls: a compact menu bar, leaving the canvas
+   (sized from --btn-height) more room. */
+@media only screen and (max-width: 900px), only screen and (max-height: 600px) {
+  :root.touch {
+    --font-size: 14px;
+  }
+}
+
+.touch-footer .touch-customize {
+  background: rgba(128, 128, 128, 0.18);
+  color: var(--color);
+}
+#touch-settings.layout-active {
+  display: none;
+}
+#touch-layout {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  padding: calc(8px + env(safe-area-inset-top))
+    calc(12px + env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom))
+    calc(12px + env(safe-area-inset-left));
+  background: rgba(12, 18, 28, 0.48);
+  color: white;
+  visibility: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#touch-layout[data-mode='edit'],
+#touch-layout[data-mode='test'] {
+  visibility: visible;
+}
+.layout-tools,
+.layout-size {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.layout-tools {
+  align-self: center;
+  flex-wrap: wrap;
+  border-radius: 16px;
+  padding: 5px;
+  background: #18212f;
+  box-shadow: 0 3px 14px #0005;
+}
+.layout-tools button {
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0 10px;
+  border-radius: 11px;
+  background: #344154;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+}
+.layout-tools button:active {
+  background: #526680;
+}
+.layout-tools [data-action='done'],
+[data-mode='test'] [data-action='test'] {
+  background: #7ce6ce;
+  color: #102728;
+}
+.layout-size {
+  background: #0f1621;
+  border-radius: 11px;
+}
+.layout-size button {
+  font-size: 22px;
+}
+.layout-size output {
+  width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+[data-mode='test'] :is(.layout-size, [data-action='reset']) {
+  visibility: hidden;
+}
+.layout-area {
+  position: relative;
+  margin-top: 8px;
+  flex: 1;
+  text-align: center;
+}
+.layout-area span:not([hidden]) {
+  display: inline-block;
+  padding: 4px 10px;
+  background: #0f1621cc;
+  border-radius: 12px;
+  font-size: 13px;
+}
+#touch-controls.layout-active {
+  z-index: 22;
+}
+#touch-controls .touch-cluster {
+  pointer-events: none;
+}
+#touch-controls :is(.touch-hit, .touch-extra, .touch-direction) {
+  transform-origin: top left;
+  pointer-events: auto;
+  touch-action: none;
+}
+#touch-controls .layout-selected {
+  outline: 3px solid #7ce6ce;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+@media (max-width: 500px) {
+  .layout-tools {
+    max-width: 340px;
+  }
+  .layout-tools button {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  .layout-size {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+body:has(#touch-controls.layout-active) #menu-bar {
+  visibility: hidden;
+}
+@media (orientation: landscape) and (max-height: 365px) {
+  .layout-area {
+    text-align: left;
+  }
+  #touch-controls[data-direction-side='left'] ~ #touch-layout .layout-area {
+    text-align: right;
+  }
+}
+@media (max-height: 300px) {
+  .touch-settings-box {
+    gap: 3px 10px;
+    padding: 5px 10px;
+  }
+}
+@media (max-width: 355px) {
+  .touch-btn {
+    font-size: 22px;
+  }
+}
